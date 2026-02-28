@@ -4,7 +4,7 @@ Chrome extension that connects to a local WebSocket and runs JSON instructions (
 
 ## Setup
 
-1. Open Chrome and go to `chrome://extensions/`.
+1. Open Chrome and go to `chrome://extensions`.
 2. Turn on **Developer mode** (top right).
 3. Click **Load unpacked** and select this folder (`scraper-helper`).
 4. (Optional) Right-click the extension → **Options** to set the WebSocket URL (default: `ws://127.0.0.1:8765`).
