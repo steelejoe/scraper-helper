@@ -1,0 +1,17 @@
+{
+  "name": "scraper-helper",
+  "version": "1.0.0",
+  "description": "Chrome extension that listens for WebSocket instructions for scraping",
+  "private": true,
+  "scripts": {
+    "server": "node server.js",
+    "start": "node server.js"
+  },
+  "devDependencies": {
+    "ws": "^8.19.0"
+  },
+  "main": "background.js",
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

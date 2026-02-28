@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "scraper-helper",
+  "version": "1.0.0",
+  "description": "Listens for instructions via local WebSocket to control the browser for scraping.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "storage",
+    "tabs",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "options.html"
+}
