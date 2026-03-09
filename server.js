@@ -16,6 +16,9 @@ wss.on('connection', (ws) => {
       if (msg.command === 'load') {
         if (msg.success && msg.content != null) {
           console.log('Load response (content):\n' + msg.content);
+          if (msg.imageErrors) {
+            console.log('Image errors:\n' + msg.imageErrors.join('\n'));
+          }
         } else if (!msg.success && msg.error != null) {
           console.log('Load response (failure):\n' + msg.error);
         } else {
@@ -30,7 +33,7 @@ wss.on('connection', (ws) => {
   });
   // Example: send a load command after 1 second
   setTimeout(() => {
-    ws.send(JSON.stringify({ command: 'load', params: { url: 'https://example.com' } }));
+    ws.send(JSON.stringify({ command: 'load', params: { url: 'https://google.com', inlineImages: true } }));
   }, 1000);
 });
 

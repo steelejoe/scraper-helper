@@ -32,7 +32,7 @@ JSON object with `command` and optional `params`:
 
 | Command | Params | Description |
 |--------|--------|-------------|
-| `load` | `url` (string) | Navigates the active tab to `url`. If no active tab, opens a new tab. |
+| `load` | `url` (string)<br>`inlineImages` (boolean, optional)<br>`maxImagesToInline` (number, optional)<br>`maxBytesPerImage` (number, optional) | Navigates the active tab to `url`. If no active tab, opens a new tab. If `inlineImages` is true, images are fetched and converted to data URIs within the returned HTML string (up to `maxImagesToInline`, default 50; and `maxBytesPerImage`, default 5MB). Returns `{ command: 'load', success: true, content, imageErrors?: string[] }`. |
 
 ## Example: local WebSocket server
 

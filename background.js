@@ -117,12 +117,80 @@ async function handleCommand(message) {
       await onComplete;
 
       try {
-        const results = await chrome.scripting.executeScript({
-          target: { tabId },
-          func: () => document.documentElement.outerHTML
-        });
-        const content = results?.[0]?.result ?? '';
-        sendToWebSocket({ command: 'load', success: true, content });
+        const inlineImages = !!params?.inlineImages;
+        const maxImagesToInline = params?.maxImagesToInline ?? 50;
+        const maxBytesPerImage = params?.maxBytesPerImage ?? 5 * 1024 * 1024;
+
+        let content = '';
+        let imageErrors = undefined;
+
+        if (inlineImages) {
+          const results = await chrome.scripting.executeScript({
+            target: { tabId },
+            func: async (maxImages, maxBytes) => {
+              let html = document.documentElement.outerHTML;
+              const failedUrls = [];
+              const imgs = Array.from(document.querySelectorAll('img'));
+              let inlinedCount = 0;
+
+              for (const img of imgs) {
+                if (inlinedCount >= maxImages) break;
+                const srcAttr = img.getAttribute('src');
+                if (!srcAttr || srcAttr.startsWith('data:')) continue;
+
+                try {
+                  const absoluteUrl = img.src;
+                  const resp = await fetch(absoluteUrl);
+                  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                  const blob = await resp.blob();
+
+                  if (blob.size > maxBytes) {
+                    failedUrls.push(absoluteUrl);
+                    continue;
+                  }
+
+                  const base64 = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(reader.result);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(blob);
+                  });
+
+                  const targetQuote = `src="${srcAttr}"`;
+                  if (html.includes(targetQuote)) {
+                    html = html.replace(targetQuote, `src="${base64}"`);
+                  } else {
+                    html = html.replace(srcAttr, base64);
+                  }
+                  inlinedCount++;
+                } catch (e) {
+                  failedUrls.push(img.src || srcAttr);
+                }
+              }
+
+              return { html, failedUrls };
+            },
+            args: [maxImagesToInline, maxBytesPerImage]
+          });
+          
+          content = results?.[0]?.result?.html ?? '';
+          const failed = results?.[0]?.result?.failedUrls;
+          if (failed && failed.length > 0) {
+            imageErrors = failed;
+          }
+        } else {
+          const results = await chrome.scripting.executeScript({
+            target: { tabId },
+            func: () => document.documentElement.outerHTML
+          });
+          content = results?.[0]?.result ?? '';
+        }
+
+        const responsePayload = { command: 'load', success: true, content };
+        if (imageErrors) {
+          responsePayload.imageErrors = imageErrors;
+        }
+        sendToWebSocket(responsePayload);
       } catch (err) {
         const error = err?.message ?? String(err);
         sendToWebSocket({ command: 'load', success: false, error });
